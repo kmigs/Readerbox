@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>READERBOX</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <div class="container" style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+            <div style="display:flex;align-items:center;gap:12px">
+                <img id="siteLogo" src="logo.jpg" alt="Logo" />
+                <div>
+                    <h1 id="siteTitle">READERBOX</h1>
+                    <div class="subtitle">Seu espaço para salvar e compartilhar reviews</div>
+                </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px">
+                <input id="serverUrl" type="url" placeholder="URL do servidor (opcional)" style="min-width:260px" />
+                <div id="userInfo" class="user-badge" style="display:none">
+                    <span id="userNickname">-</span>
+                    <button id="editUserBtn" title="Editar perfil">Editar</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="card">
+            <h2>Adicionar / Editar Livro</h2>
+            <form id="bookForm">
+                        <div style="display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap">
+                    <div style="width:140px">
+                        <div id="coverPreview" class="img-preview" style="display:none"></div>
+                    </div>
+                    <div style="flex:1;min-width:240px">
+                        <label for="title">Título</label>
+                        <input id="title" type="text" required placeholder="Título do livro" />
+                                <div style="margin-top:8px">
+                                    <input id="coverFile" type="file" accept="image/*" />
+                                </div>
+                        <div class="form-row">
+                            <div>
+                                <label for="genre">Gênero</label>
+                                <input id="genre" type="text" placeholder="Ex.: Fantasia, Ficção, Romance" />
+                            </div>
+                            <div>
+                                <label for="released">Data de lançamento</label>
+                                <input type="text" id="released" placeholder="DD/MM/YYYY" maxlength="10">
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div>
+                                <label for="started">Comecei em</label>
+                                <input type="text" id="started" placeholder="DD/MM/YYYY" maxlength="10">
+                            </div>
+                            <div>
+                                <label for="finished">Terminei em</label>
+                                <input type="text" id="finished" placeholder="DD/MM/YYYY" maxlength="10">
+                            </div>
+                        </div>
+
+                        <div style="display:flex;gap:12px;align-items:flex-start;margin-top:8px">
+                            <div style="flex:1">
+                                <label for="review">Minha review</label>
+                                <textarea id="review" placeholder="O que você achou..."></textarea>
+                            </div>
+                            <div style="width:140px">
+                                <label class="small">Estrelas</label>
+                                <select id="rating" style="margin-top:6px">
+                                    <option value="0">0 — Não avaliado</option>
+                                    <option value="1">1</option>
+                                    <option value="2">2</option>
+                                    <option value="3">3</option>
+                                    <option value="4">4</option>
+                                    <option value="5">5</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="actions" style="margin-top:12px">
+                            <button type="submit" id="saveBtn">Adicionar</button>
+                            <button type="button" id="cancelEdit" class="ghost" style="display:none">Cancelar</button>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </section>
+
+        <!-- Seção de Visualização de Reviews (Abas) -->
+        <section class="card" style="margin-top:18px">
+            <h2 style="margin:0 0 12px 0;font-size:16px">Visualizar Reviews</h2>
+            <div class="tabs">
+                <button class="tab active" data-tab="myBooks">Meus Livros</button>
+                <button class="tab" data-tab="authorReviews">Reviews por Autor</button>
+                <button class="tab" data-tab="publicFeed">Feed Público</button>
+            </div>
+
+            <div id="myBooks-content" class="tab-content">
+                <p class="small" style="margin-bottom:12px;opacity:0.8">Aqui estão todas as reviews que você adicionou localmente.</p>
+                <div id="myBooksGrid" class="book-card"></div>
+            </div>
+
+            <div id="authorReviews-content" class="tab-content" style="display:none">
+                <p class="small" style="margin-bottom:12px;opacity:0.8">Busque reviews de um autor específico (requer servidor ativo).</p>
+                <div class="author-search">
+                    <input id="authorSearchInput" type="text" placeholder="Digite o Nome do Autor" />
+                    <button id="authorSearchBtn" type="button">Buscar</button>
+                </div>
+                <div id="authorReviewsGrid" class="book-card"></div>
+            </div>
+
+            <div id="publicFeed-content" class="tab-content" style="display:none">
+                <p class="small" style="margin-bottom:12px;opacity:0.8">Feed com todas as reviews de todos os usuários. Clique em "Carregar Feed" para sincronizar com o servidor.</p>
+                <button id="loadFeedBtn" type="button" class="ghost" style="margin-bottom:12px">Carregar Feed</button>
+                <div id="publicFeedGrid" class="book-card"></div>
+            </div>
+        </section>
+
+        <div id="booksGrid" style="display:none"></div>
+
+        <!-- Modal de cadastro de usuário -->
+        <div id="userModal" class="modal-overlay" style="display:none">
+            <div class="modal-content">
+                <h2 id="modalTitle">Bem-vindo</h2>
+                <form id="userForm">
+                    <label for="userFullName">Nome completo</label>
+                    <input id="userFullName" type="text" />
+                    <label for="userNicknameInput">Nickname (público)</label>
+                    <input id="userNicknameInput" type="text" />
+                    <button id="userSaveBtn" type="submit">Salvar</button>
+                </form>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        // ======================================================
+        // LETTERBOX DE LIVROS - SISTEMA COMPLETO
+        // ======================================================
+        // Este aplicativo permite:
+        // 1. Adicionar/editar/deletar livros com capa, notas e avaliação (armazenado em localStorage)
+        // 2. Sistema de micro cadastro com nome (privado) e nickname (público)
+        // 3. Envio automático das reviews para um servidor (opcional)
+        // 4. Visualização em 3 abas:
+        //    - Meus Livros: suas reviews locais
+        //    - Reviews por Autor: buscar reviews de outro usuário no servidor
+        //    - Feed Público: todas as reviews de todos os usuários
+        // ======================================================
+
+        // Simple letterbox: add, edit, delete, persist in localStorage
+        const form = document.getElementById('bookForm');
+        const booksGrid = document.getElementById('booksGrid');
+        const saveBtn = document.getElementById('saveBtn');
+        const cancelEdit = document.getElementById('cancelEdit');
+        const coverFileInput = document.getElementById('coverFile');
+        const coverPreview = document.getElementById('coverPreview');
+        const userModal = document.getElementById('userModal');
+        const userForm = document.getElementById('userForm');
+        const userFullNameInput = document.getElementById('userFullName');
+        const userNicknameInput = document.getElementById('userNicknameInput');
+        const userNicknameDisplay = document.getElementById('userNickname');
+        const userInfo = document.getElementById('userInfo');
+        const editUserBtn = document.getElementById('editUserBtn');
+        const userSaveBtn = document.getElementById('userSaveBtn');
+        const modalTitle = document.getElementById('modalTitle');
+
+        // ======================================================
+        // GERENCIAMENTO DE USUÁRIO (CADASTRO)
+        // ======================================================
+        // Armazena e gerencia os dados de identidade do usuário em localStorage
+        // currentUser = {id, fullName, nickname}
+        // - fullName: privado (para registros internos)
+        // - nickname: público (visível em todas as reviews)
+
+        let books = [];
+        let editingId = null;
+        let currentUser = null; // {fullName, nickname, id}
+        let coverData = null;
+        let existingCover = null;
+
+        // User management
+        function loadUser(){
+            try{currentUser = JSON.parse(localStorage.getItem('currentUser'))}catch(e){currentUser=null}
+            if(!currentUser) showUserModal(true);
+            else showUserModal(false);
+        }
+
+        function showUserModal(isFirstTime){
+            if(isFirstTime){
+                modalTitle.textContent = 'Bem-vindo! Faça seu cadastro';
+                userFullNameInput.value = '';
+                userNicknameInput.value = '';
+                document.getElementById('userForm').dataset.isFirstTime = 'true';
+            } else {
+                modalTitle.textContent = 'Editar perfil';
+                userFullNameInput.value = currentUser.fullName || '';
+                userNicknameInput.value = currentUser.nickname || '';
+                document.getElementById('userForm').dataset.isFirstTime = 'false';
+            }
+            userModal.style.display = 'flex';
+        }
+
+        function hideUserModal(){
+            userModal.style.display = 'none';
+            updateUserBadge();
+        }
+
+        function updateUserBadge(){
+            if(currentUser && currentUser.nickname){
+                userNicknameDisplay.textContent = currentUser.nickname;
+                userInfo.style.display = 'flex';
+            } else {
+                userInfo.style.display = 'none';
+            }
+        }
+
+        userForm.addEventListener('submit', (e)=>{
+            e.preventDefault();
+            const fullName = userFullNameInput.value.trim();
+            const nickname = userNicknameInput.value.trim();
+            if(!fullName || !nickname){
+                alert('Preencha todos os campos');
+                return;
+            }
+            const isFirstTime = userForm.dataset.isFirstTime === 'true';
+            currentUser = {
+                id: currentUser?.id || (Date.now().toString(36) + Math.random().toString(36).slice(2,7)),
+                fullName,
+                nickname
+            };
+            localStorage.setItem('currentUser', JSON.stringify(currentUser));
+            hideUserModal();
+            if(isFirstTime) alert('Bem-vindo '+nickname+'! Você pode adicionar suas reviews agora.');
+        });
+
+        editUserBtn.addEventListener('click', ()=>{
+            showUserModal(false);
+        });
+
+        // ======================================================
+        // SISTEMA DE ABAS E VISUALIZAÇÃO DE REVIEWS
+        // ======================================================
+        // Este bloco gerencia a navegação entre as três abas:
+        // 1. Meus Livros: mostra apenas as reviews locais (localStorage)
+        // 2. Reviews por Autor: busca reviews de um autor no servidor
+        // 3. Feed Público: carrega todas as reviews do servidor
+
+        const tabButtons = document.querySelectorAll('.tab');
+        const tabContents = document.querySelectorAll('.tab-content');
+
+        // Função para mudar de aba
+        function switchTab(tabName){
+            // Esconde todos os conteúdos e remove classe ativa de todos os botões
+            tabContents.forEach(el => el.style.display = 'none');
+            tabButtons.forEach(btn => btn.classList.remove('active'));
+
+            // Mostra apenas a aba selecionada e marca o botão como ativo
+            const selectedContent = document.getElementById(tabName + '-content');
+            const selectedBtn = document.querySelector(`[data-tab="${tabName}"]`);
+            if(selectedContent) selectedContent.style.display = 'block';
+            if(selectedBtn) selectedBtn.classList.add('active');
+
+            // Ação especial ao carregar a aba de Meus Livros: atualiza a visualização
+            if(tabName === 'myBooks') renderMyBooks();
+        }
+
+        // Configura event listeners para os botões de aba
+        tabButtons.forEach(btn => {
+            btn.addEventListener('click', ()=>{
+                const tabName = btn.dataset.tab;
+                switchTab(tabName);
+            });
+        });
+
+        // ======================================================
+        // ABA 1: MEUS LIVROS (localStorage)
+        // ======================================================
+        // Renderiza uma visualização especial dos livros locais com opção de editar/deletar
+        function renderMyBooks(){
+            const myBooksGrid = document.getElementById('myBooksGrid');
+            myBooksGrid.innerHTML = '';
+            if(!books.length){
+                myBooksGrid.innerHTML = '<div class="small" style="opacity:0.8">Nenhum livro adicionado ainda.</div>';
+                return;
+            }
+            // Reutiliza a lógica de renderização da aba original
+            for(const b of books.slice().reverse()){
+                const card = document.createElement('div');
+                card.className = 'card book-card';
+                const coverUrl = b.cover || '';
+                const cover = document.createElement('div');
+                cover.className = 'cover';
+                cover.style.backgroundImage = coverUrl ? `url(${coverUrl})` : `linear-gradient(135deg,#0b1220,#071428)`;
+                card.appendChild(cover);
+                const meta = document.createElement('div');
+                meta.className = 'meta';
+                meta.innerHTML = `<div>
+                    <div class="title">${escapeHtml(b.title)}</div>
+                    <div class="muted">${escapeHtml(b.genre || '')} • ${b.released || ''}</div>
+                    <div class="small" style="margin-top:4px;opacity:0.7">Por: ${escapeHtml(b.author || 'Você')}</div>
+                </div>
+                <div>${starsHTML(b.rating)}</div>`;
+                card.appendChild(meta);
+                const reviewEl = document.createElement('div');
+                reviewEl.style.marginTop = '8px';
+                // Usar classe review-text para scroll interno em reviews longas
+                reviewEl.innerHTML = `<div class="small">Comecei: ${formatDate(b.started)} • Terminei: ${formatDate(b.finished)}</div>
+                <div class="review-text">${escapeHtml(b.review || '')}</div>`;
+                card.appendChild(reviewEl);
+                const footer = document.createElement('div');
+                footer.className = 'card-footer';
+                footer.innerHTML = `
+                    <div class="small">ID: ${b.id}</div>
+                    <div>
+                        <button class="btn-icon" title="Editar" onclick="editBook('${b.id}')">✎</button>
+                        <button class="btn-icon" title="Excluir" onclick="deleteBook('${b.id}')">🗑</button>
+                    </div>`;
+                card.appendChild(footer);
+                myBooksGrid.appendChild(card);
+            }
+        }
+
+        // ======================================================
+        // ABA 2: REVIEWS POR AUTOR (busca no servidor)
+        // ======================================================
+        // Permite buscar todas as reviews de um autor específico no servidor
+        const authorSearchInput = document.getElementById('authorSearchInput');
+        const authorSearchBtn = document.getElementById('authorSearchBtn');
+        const authorReviewsGrid = document.getElementById('authorReviewsGrid');
+        const serverUrlInput = document.getElementById('serverUrl');
+
+        // Função para buscar reviews de um autor
+        async function searchAuthorReviews(){
+            const authorNickname = authorSearchInput.value.trim();
+            if(!authorNickname){
+                alert('Digite o nickname do autor');
+                return;
+            }
+            const serverUrl = (serverUrlInput && serverUrlInput.value || '').trim();
+            // Se não houver serverUrl, fazemos fallback para busca local em localStorage
+            if(!serverUrl){
+                const matches = (books||[]).filter(b=> (b.author||'').toLowerCase().includes(authorNickname.toLowerCase()));
+                if(!matches.length){
+                    authorReviewsGrid.innerHTML = `<div class="small" style="opacity:0.8">Nenhuma review local encontrada para "${escapeHtml(authorNickname)}".</div>`;
+                    return;
+                }
+                // Renderiza as reviews locais encontradas
+                renderAuthorReviews(matches, authorNickname);
+                return;
+            }
+            try{
+                authorReviewsGrid.innerHTML = '<div class="small">Buscando...</div>';
+                const res = await fetch(serverUrl.replace(/\/$/, '') + '/api/reviews/author/' + encodeURIComponent(authorNickname));
+                const data = await res.json();
+                if(!res.ok) throw new Error(data.error || 'Erro ao buscar');
+                renderAuthorReviews(data, authorNickname);
+            }catch(err){
+                console.error(err);
+                authorReviewsGrid.innerHTML = '<div class="small" style="color:#ff6b6b">Erro ao buscar: '+escapeHtml(err.message)+'</div>';
+            }
+        }
+
+        // Renderiza as reviews encontradas (mostra um cabeçalho com contador e se é local/servidor)
+        function renderAuthorReviews(reviews, authorName, source='remote'){
+            authorReviewsGrid.innerHTML = '';
+            if(!reviews || reviews.length === 0){
+                authorReviewsGrid.innerHTML = `<div class="small" style="opacity:0.8">Nenhuma review encontrada para "${escapeHtml(authorName)}".</div>`;
+                return;
+            }
+            // Cabeçalho com contador
+            const info = document.createElement('div');
+            info.className = 'small';
+            info.style.marginBottom = '8px';
+            info.textContent = `${reviews.length} resultado${reviews.length===1?'':'s'} ${source==='local'?'local(is)':'do servidor'}`;
+            authorReviewsGrid.appendChild(info);
+
+            for(const item of reviews.slice().reverse()){
+                const b = item.data || item;
+                const card = document.createElement('div');
+                card.className = 'card book-card';
+                const coverUrl = b.cover || '';
+                const cover = document.createElement('div');
+                cover.className = 'cover';
+                cover.style.backgroundImage = coverUrl ? `url(${coverUrl})` : `linear-gradient(135deg,#0b1220,#071428)`;
+                card.appendChild(cover);
+                const meta = document.createElement('div');
+                meta.className = 'meta';
+                meta.innerHTML = `<div>
+                    <div class="title">${escapeHtml(b.title)}</div>
+                    <div class="muted">${escapeHtml(b.genre || '')} • ${b.released || ''}</div>
+                    <div class="small" style="margin-top:4px;opacity:0.7">Por: ${escapeHtml(item.author || b.author || 'Anônimo')}</div>
+                </div>
+                <div>${starsHTML(b.rating)}</div>`;
+                card.appendChild(meta);
+                const reviewEl = document.createElement('div');
+                reviewEl.style.marginTop = '8px';
+                // Usar classe review-text para scroll interno em reviews longas
+                reviewEl.innerHTML = `<div class="small">Comecei: ${formatDate(b.started)} • Terminei: ${formatDate(b.finished)}</div>
+                <div class="review-text">${escapeHtml(b.review || '')}</div>
+                <div class="small" style="margin-top:8px;opacity:0.6">Adicionado em: ${item.created_at ? new Date(item.created_at).toLocaleDateString('pt-BR') : '—'}</div>`;
+                card.appendChild(reviewEl);
+                authorReviewsGrid.appendChild(card);
+            }
+        }
+
+        authorSearchBtn.addEventListener('click', searchAuthorReviews);
+        authorSearchInput.addEventListener('keypress', (e)=>{ if(e.key==='Enter') searchAuthorReviews(); });
+
+        // ======================================================
+        // ABA 3: FEED PÚBLICO (todas as reviews do servidor)
+        // ======================================================
+        // Carrega e exibe todas as reviews de todos os usuários do servidor
+        const loadFeedBtn = document.getElementById('loadFeedBtn');
+        const publicFeedGrid = document.getElementById('publicFeedGrid');
+
+        // Função para carregar o feed público
+        async function loadPublicFeed(){
+            const serverUrl = (serverUrlInput && serverUrlInput.value || '').trim();
+            if(!serverUrl){
+                publicFeedGrid.innerHTML = '<div class="small" style="color:#ffb86b">Configure a URL do servidor no topo para carregar o feed público.</div>';
+                return;
+            }
+            try{
+                loadFeedBtn.textContent = 'Carregando...';
+                loadFeedBtn.disabled = true;
+                const res = await fetch(serverUrl.replace(/\/$/, '') + '/api/reviews');
+                const data = await res.json();
+                if(!res.ok) throw new Error(data.error || 'Erro ao carregar feed');
+                renderPublicFeed(data);
+                loadFeedBtn.textContent = 'Carregar Feed';
+                loadFeedBtn.disabled = false;
+            }catch(err){
+                console.error(err);
+                publicFeedGrid.innerHTML = '<div class="small" style="color:#ff6b6b">Erro ao carregar feed: '+escapeHtml(err.message)+'</div>';
+                loadFeedBtn.textContent = 'Carregar Feed';
+                loadFeedBtn.disabled = false;
+            }
+        }
+
+        // Renderiza o feed público com todas as reviews
+        function renderPublicFeed(reviews){
+            publicFeedGrid.innerHTML = '';
+            if(!reviews || reviews.length === 0){
+                publicFeedGrid.innerHTML = '<div class="small" style="opacity:0.8">Nenhuma review no servidor ainda. Seja o primeiro a adicionar!</div>';
+                return;
+            }
+            for(const item of reviews){
+                const b = item.data || item;
+                const card = document.createElement('div');
+                card.className = 'card book-card';
+                const coverUrl = b.cover || '';
+                const cover = document.createElement('div');
+                cover.className = 'cover';
+                cover.style.backgroundImage = coverUrl ? `url(${coverUrl})` : `linear-gradient(135deg,#0b1220,#071428)`;
+                card.appendChild(cover);
+                const meta = document.createElement('div');
+                meta.className = 'meta';
+                meta.innerHTML = `<div>
+                    <div class="title">${escapeHtml(b.title)}</div>
+                    <div class="muted">${escapeHtml(b.genre || '')} • ${b.released || ''}</div>
+                    <div class="small" style="margin-top:4px;opacity:0.7">Por: ${escapeHtml(item.author || b.author || 'Anônimo')}</div>
+                </div>
+                <div>${starsHTML(b.rating)}</div>`;
+                card.appendChild(meta);
+                const reviewEl = document.createElement('div');
+                reviewEl.style.marginTop = '8px';
+                // Usar classe review-text para scroll interno em reviews longas
+                reviewEl.innerHTML = `<div class="small">Comecei: ${formatDate(b.started)} • Terminei: ${formatDate(b.finished)}</div>
+                <div class="review-text">${escapeHtml(b.review || '')}</div>
+                <div class="small" style="margin-top:8px;opacity:0.6">Adicionado em: ${item.created_at ? new Date(item.created_at).toLocaleDateString('pt-BR') : '—'}</div>`;
+                card.appendChild(reviewEl);
+                publicFeedGrid.appendChild(card);
+            }
+        }
+
+        loadFeedBtn.addEventListener('click', loadPublicFeed);
+
+        // --- Make UI resilient: enable/disable buttons based on serverUrl presence ---
+        function updateServerControls(){
+            const has = !!(serverUrlInput && serverUrlInput.value && serverUrlInput.value.trim());
+            // Keep author search available offline (will fallback to local books)
+            if(authorSearchBtn) authorSearchBtn.disabled = false;
+            if(loadFeedBtn) loadFeedBtn.disabled = !has;
+            // show hint when disabled
+            if(!has){
+                // show small hint in author and public panels if they are visible
+                const authorContent = document.getElementById('authorReviews-content');
+                const publicContent = document.getElementById('publicFeed-content');
+                if(authorContent && authorContent.style.display !== 'none') authorReviewsGrid.innerHTML = '<div class="small" style="color:#ffb86b">Nenhum servidor configurado — a busca irá procurar somente em registros locais.</div>';
+                if(publicContent && publicContent.style.display !== 'none') publicFeedGrid.innerHTML = '<div class="small" style="color:#ffb86b">Configure a URL do servidor no topo para carregar o feed público.</div>';
+            }
+        }
+
+        if(serverUrlInput){
+            serverUrlInput.addEventListener('input', ()=>{ updateServerControls(); });
+            // initialize state
+            setTimeout(updateServerControls, 50);
+        }
+
+        // ======================================================
+        // FUNÇÕES DE UTILITÁRIOS PARA UPLOAD E COMPRESSÃO DE IMAGEM
+        // ======================================================
+        // resetCoverPreview(): limpa o preview da capa e os dados temporários
+        // compressImageFile(): redimensiona e reduz a qualidade da imagem em base64
+        // dataUrlSize(): calcula o tamanho em bytes de uma string base64
+
+        function resetCoverPreview(){
+            coverData = null; existingCover = null;
+            if(coverPreview){ coverPreview.style.display='none'; coverPreview.style.backgroundImage='none'; }
+            if(coverFileInput) coverFileInput.value = '';
+        }
+
+        // Handle file upload -> convert to dataURL (base64) with compression and size control
+        const MAX_BYTES = 1_500_000; // ~1.5MB limit for stored image
+
+        function dataUrlSize(dataUrl){
+            if(!dataUrl) return 0;
+            const base64 = dataUrl.split(',')[1] || '';
+            return Math.ceil((base64.length * 3) / 4);
+        }
+
+        function compressImageFile(file, maxBytes=MAX_BYTES){
+            return new Promise((resolve, reject)=>{
+                const img = new Image();
+                const reader = new FileReader();
+                reader.onload = () => {
+                    img.onload = () => {
+                        // Resize if necessary
+                        // Verifica se a imagem é maior que o máximo permitido e redimensiona
+                        let w = img.width, h = img.height;
+                        const maxDim = 1600; // maximum dimension before resizing
+                        if(Math.max(w,h) > maxDim){
+                            const scale = maxDim / Math.max(w,h);
+                            w = Math.round(w * scale);
+                            h = Math.round(h * scale);
+                        }
+
+                        const canvas = document.createElement('canvas');
+                        const ctx = canvas.getContext('2d');
+                        canvas.width = w; canvas.height = h;
+                        ctx.drawImage(img,0,0,w,h);
+
+                        // Try decreasing quality until under limit or until quality too low
+                        // Reduz a qualidade da imagem JPEG progressivamente até atingir o tamanho máximo
+                        // ou até a qualidade ficar muito baixa (0.35)
+                        let quality = 0.85;
+                        function attempt(){
+                            try{
+                                const dataUrl = canvas.toDataURL('image/jpeg', quality);
+                                const size = dataUrlSize(dataUrl);
+                                if(size <= maxBytes || quality <= 0.35){
+                                    resolve({dataUrl, size, compressed: quality < 0.85});
+                                } else {
+                                    quality -= 0.15;
+                                    attempt();
+                                }
+                            }catch(err){
+                                reject(err);
+                            }
+                        }
+                        attempt();
+                    };
+                    img.onerror = ()=>reject(new Error('Erro ao carregar imagem'));
+                    img.src = reader.result;
+                };
+                reader.onerror = ()=>reject(new Error('Erro ao ler arquivo'));
+                reader.readAsDataURL(file);
+            });
+        }
+
+        const imgInfoEl = document.getElementById('imgInfo');
+        if(coverFileInput){
+            coverFileInput.addEventListener('change', async (ev)=>{
+                const f = ev.target.files && ev.target.files[0];
+                if(!f){ if(imgInfoEl) imgInfoEl.style.display='none'; resetCoverPreview(); return; }
+                if(!f.type.startsWith('image/')){ alert('Selecione uma imagem válida'); coverFileInput.value=''; if(imgInfoEl) imgInfoEl.style.display='none'; return; }
+                try{
+                    // Exibe o tamanho original da imagem e inicia o processamento
+                    const origKB = Math.round(f.size/1024);
+                    if(imgInfoEl){ imgInfoEl.style.display='block'; imgInfoEl.textContent = `Tamanho original: ${origKB} KB — processando...`; }
+                    // Comprime a imagem
+                    const {dataUrl, size, compressed} = await compressImageFile(f);
+                    // Exibe o tamanho após compressão
+                    const compKB = Math.round(size/1024);
+                    if(imgInfoEl){ imgInfoEl.textContent = `Tamanho original: ${origKB} KB • Após compressão: ${compKB} KB ${compressed? '(comprimida)':''}`; }
+                    // Avisa se mesmo comprimida a imagem está acima do limite
+                    if(size > MAX_BYTES){
+                        if(!confirm('A imagem comprimida ainda excede o limite de '+Math.round(MAX_BYTES/1024)+'KB. Deseja salvar assim mesmo?')){ coverFileInput.value=''; if(imgInfoEl) imgInfoEl.style.display='none'; return; }
+                    }
+                    // Armazena a imagem em base64
+                    coverData = dataUrl; // data:image/jpeg;base64,...
+                    // Mostra preview da imagem
+                    if(coverPreview){ coverPreview.style.display='block'; coverPreview.style.backgroundImage = `url(${coverData})`; }
+                }catch(err){
+                    console.error(err); alert('Não foi possível processar a imagem'); coverFileInput.value=''; if(imgInfoEl) imgInfoEl.style.display='none';
+                }
+            });
+        }
+
+        function loadBooks(){
+            try{books = JSON.parse(localStorage.getItem('books')||'[]')}catch(e){books=[]}
+            renderBooks();
+        }
+
+        function saveBooks(){
+            localStorage.setItem('books', JSON.stringify(books));
+        }
+
+        // ======================================================
+        // FUNÇÕES DE MANIPULAÇÃO DE LIVROS
+        // ======================================================
+        // uid(): gera um ID único para cada livro
+        // starsHTML(): renderiza as estrelas de avaliação (★ ou ☆)
+        // addBook(): adiciona um novo livro ao array e ao localStorage
+        // updateBook(): atualiza um livro existente
+        // deleteBook(): remove um livro
+
+        function uid(){return Date.now().toString(36) + Math.random().toString(36).slice(2,7)}
+
+        function starsHTML(n){
+            n = Number(n)||0;
+            let out='';
+            for(let i=1;i<=5;i++) out += i<=n ? '★' : '☆';
+            return `<span class="stars" title="${n} estrelas">${out}</span>`;
+        }
+
+        function renderBooks(){
+            booksGrid.innerHTML = '';
+            if(!books.length){
+                booksGrid.innerHTML = '<div class="small" style="opacity:0.8">Nenhum livro ainda — adicione o primeiro usando o formulário acima.</div>';
+                return;
+            }
+
+            // RENDER BOOKS: renderiza os livros em uma grade (grid) visual
+            // Cada livro é exibido como um card contendo:
+            // - Capa (imagem em background)
+            // - Título e gênero
+            // - Nome do autor (seu nickname)
+            // - Avaliação em estrelas
+            // - Datas de início/fim
+            // - Review (sua opinião sobre o livro)
+            // - Botões de editar/deletar
+
+            for(const b of books.slice().reverse()){
+                const card = document.createElement('div');
+                card.className = 'card book-card';
+
+                const coverUrl = b.cover || '';
+                const cover = document.createElement('div');
+                cover.className = 'cover';
+                cover.style.backgroundImage = coverUrl ? `url(${coverUrl})` : `linear-gradient(135deg,#0b1220,#071428)`;
+                card.appendChild(cover);
+
+                const meta = document.createElement('div');
+                meta.className = 'meta';
+                meta.innerHTML = `<div>
+                    <div class="title">${escapeHtml(b.title)}</div>
+                    <div class="muted">${escapeHtml(b.genre || '')} • ${b.released || ''}</div>
+                    <div class="small" style="margin-top:4px;opacity:0.7">Por: ${escapeHtml(b.author || 'Anônimo')}</div>
+                </div>
+                <div>${starsHTML(b.rating)}</div>`;
+                card.appendChild(meta);
+
+                const reviewEl = document.createElement('div');
+                reviewEl.style.marginTop = '8px';
+                // Usar classe review-text para scroll interno em reviews longas
+                reviewEl.innerHTML = `<div class="small">Comecei: ${formatDate(b.started)} • Terminei: ${formatDate(b.finished)}</div>
+                <div class="review-text">${escapeHtml(b.review || '')}</div>`;
+                card.appendChild(reviewEl);
+
+                const footer = document.createElement('div');
+                footer.className = 'card-footer';
+                footer.innerHTML = `
+                    <div class="small">ID: ${b.id}</div>
+                    <div>
+                        <button class="btn-icon" title="Editar" onclick="editBook('${b.id}')">✎</button>
+                        <button class="btn-icon" title="Excluir" onclick="deleteBook('${b.id}')">🗑</button>
+                    </div>`;
+                card.appendChild(footer);
+
+                booksGrid.appendChild(card);
+            }
+
+            // ----- Export / Import JSON -----
+            function exportBooks(){
+                const dataStr = JSON.stringify(books, null, 2);
+                const blob = new Blob([dataStr], {type:'application/json'});
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                const now = new Date();
+                const name = `books-export-${now.getFullYear()}${(now.getMonth()+1).toString().padStart(2,'0')}${now.getDate().toString().padStart(2,'0')}.json`;
+                a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+            }
+
+            function importBooksFile(file){
+                return new Promise((resolve,reject)=>{
+                    const r = new FileReader();
+                    r.onload = ()=>{
+                        try{
+                            const parsed = JSON.parse(r.result);
+                            if(!Array.isArray(parsed)) return reject(new Error('JSON precisa ser um array de livros'));
+                            // Merge: keep existing and add new ones (avoid id collisions)
+                            for(const item of parsed){
+                                if(!item.id) item.id = uid();
+                                // Simple dedupe by id
+                                if(!books.find(b=>b.id===item.id)) books.push(item);
+                            }
+                            saveBooks(); renderBooks(); resolve(parsed.length);
+                        }catch(err){reject(err)}
+                    };
+                    r.onerror = ()=>reject(new Error('Erro lendo arquivo'));
+                    r.readAsText(file);
+                });
+            }
+
+            // Hook up export/import buttons
+            const exportBtnEl = document.getElementById('exportBtn');
+            const importBtnEl = document.getElementById('importBtn');
+            const importFileInput = document.createElement('input');
+            importFileInput.type='file'; importFileInput.accept='application/json'; importFileInput.style.display='none';
+            document.body.appendChild(importFileInput);
+            importFileInput.addEventListener('change', async (ev)=>{
+                const f = ev.target.files && ev.target.files[0];
+                if(!f) return; try{ const count = await importBooksFile(f); alert(`Importados ${count} registros`); }catch(err){ alert('Erro ao importar: '+err.message); }
+                importFileInput.value='';
+            });
+            if(exportBtnEl) exportBtnEl.addEventListener('click', exportBooks);
+            if(importBtnEl) importBtnEl.addEventListener('click', ()=>importFileInput.click());
+
+            // ----- Push to server (optional) -----
+            // Send all books to a configured API endpoint (expects POST /api/reviews/bulk)
+            async function pushAllToServer(apiUrl){
+                if(!apiUrl) return alert('Informe a URL do servidor');
+                try{
+                    const res = await fetch(apiUrl.replace(/\/$/,'') + '/api/reviews/bulk', {
+                        method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(books)
+                    });
+                    const json = await res.json();
+                    if(!res.ok) throw new Error(json.error || 'Erro no servidor');
+                    alert('Enviado: '+(json.inserted||0)+' registros');
+                }catch(err){ alert('Falha ao enviar: '+err.message); }
+            }
+
+        }
+
+        // Send a single book to server: POST /api/reviews
+        async function pushBookToServer(book, apiUrl){
+            if(!apiUrl) throw new Error('Informe a URL do servidor');
+            try{
+                const res = await fetch(apiUrl.replace(/\/$/,'') + '/api/reviews', {
+                    method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(book)
+                });
+                const json = await res.json();
+                if(!res.ok) throw new Error(json.error || 'Erro no servidor');
+                return json;
+            }catch(err){ console.error(err); throw err; }
+        }
+
+        function escapeHtml(s){
+            if(!s) return '';
+            return String(s).replace(/[&<>\"']/g, function(c){
+                return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":"&#39;"}[c];
+            });
+        }
+
+        // Formata data YYYY-MM-DD para DD/MM/YYYY com 4 dígitos de ano
+        function formatDate(dateStr){
+            if(!dateStr) return '—';
+            if(dateStr === '—') return '—';
+            const parts = dateStr.split('-');
+            if(parts.length !== 3) return dateStr;
+            const [year, month, day] = parts;
+            return `${day}/${month}/${year}`;
+            
+        }
+
+        // Validar e corrigir inputs de data - agora aceita DD/MM/YYYY
+        function validateDateInput(input) {
+            if(!input.value) return;
+            let val = String(input.value).trim();
+            
+            // Aceitar DD/MM/YYYY com 10 caracteres
+            if(val.match(/^\d{2}\/\d{2}\/\d{4}$/)) {
+                // Validar se terminei em é menor que comecei em
+                if(input.id === 'finished') {
+                    const startedInput = document.getElementById('started');
+                    if(startedInput && startedInput.value) {
+                        const started = convertDateToTimestamp(startedInput.value);
+                        const finished = convertDateToTimestamp(val);
+                        
+                        if(finished < started) {
+                            alert('A data de "Terminei em" não pode ser menor que "Comecei em"');
+                            input.value = '';
+                            return;
+                        }
+                    }
+                }
+                return; // OK
+            }
+            
+            // Se não for válido, limpar
+            if(val.length === 10 && !val.match(/^\d{2}\/\d{2}\/\d{4}$/)) {
+                input.value = '';
+            }
+        }
+        
+        // Converter DD/MM/YYYY para timestamp para comparação
+        function convertDateToTimestamp(dateStr) {
+            if(!dateStr || !dateStr.match(/^\d{2}\/\d{2}\/\d{4}$/)) return 0;
+            const [d, m, y] = dateStr.split('/');
+            return new Date(`${y}-${m}-${d}`).getTime();
+        }
+        
+        // Converter YYYY-MM-DD para DD/MM/YYYY
+        function convertYYYYtoDD(dateStr) {
+            if(!dateStr || !dateStr.match(/^\d{4}-\d{2}-\d{2}$/)) return '';
+            const [y, m, d] = dateStr.split('-');
+            return `${d}/${m}/${y}`;
+        }
+
+        // Limpar dados corrompidos do localStorage (se houver)
+        function cleanupCorruptedDates() {
+            try {
+                const books = JSON.parse(localStorage.getItem('books') || '[]');
+                let hasCorrupted = false;
+                for(let b of books) {
+                    // Verificar se as datas têm formato inválido (muito longas)
+                    if((b.released && String(b.released).length > 10) ||
+                       (b.started && String(b.started).length > 10) ||
+                       (b.finished && String(b.finished).length > 10)) {
+                        hasCorrupted = true;
+                        b.released = '';
+                        b.started = '';
+                        b.finished = '';
+                    }
+                }
+                if(hasCorrupted) {
+                    localStorage.setItem('books', JSON.stringify(books));
+                    console.log('Datas corrompidas foram limpas');
+                }
+            } catch(e) {
+                console.log('Erro ao verificar datas:', e);
+            }
+        }
+        
+        // Aplicar validação aos campos de data
+        const dateInputs = ['released', 'started', 'finished'];
+        dateInputs.forEach(id => {
+            const elem = document.getElementById(id);
+            if(elem) {
+                elem.addEventListener('change', () => validateDateInput(elem));
+                elem.addEventListener('blur', () => validateDateInput(elem));
+            }
+        });
+        
+        // Executar limpeza ao iniciar
+        cleanupCorruptedDates();
+        
+        // Forçar validação ao digitar
+        setTimeout(() => {
+            dateInputs.forEach(id => {
+                const elem = document.getElementById(id);
+                if(elem) {
+                    elem.addEventListener('input', (e) => {
+                        let val = e.target.value;
+                        // Remover apenas não-números
+                        val = val.replace(/\D/g, '');
+                        
+                        // Limitar entrada
+                        if(val.length > 8) val = val.slice(0, 8);
+                        
+                        // Validar dia (01-31)
+                        if(val.length >= 2) {
+                            let day = parseInt(val.slice(0, 2));
+                            if(day > 31 || day === 0) {
+                                val = '31' + val.slice(2);
+                            }
+                        }
+                        
+                        // Validar mês (01-12)
+                        if(val.length >= 4) {
+                            let month = parseInt(val.slice(2, 4));
+                            if(month > 12 || month === 0) {
+                                val = val.slice(0, 2) + '12' + val.slice(4);
+                            }
+                        }
+                        
+                        // Aplicar máscara DD/MM/YYYY automaticamente
+                        if(val.length <= 2) {
+                            e.target.value = val;
+                        } else if(val.length <= 4) {
+                            e.target.value = val.slice(0, 2) + '/' + val.slice(2);
+                        } else {
+                            e.target.value = val.slice(0, 2) + '/' + val.slice(2, 4) + '/' + val.slice(4, 8);
+                        }
+                    });
+                    elem.addEventListener('blur', () => validateDateInput(elem));
+                }
+            });
+        }, 100);
+
+        function addBook(data){
+            data.id = uid();
+            // Associa o livro ao nickname atual do usuário
+            data.author = currentUser.nickname;
+            books.push(data);
+            saveBooks();
+            renderBooks();
+            return data;
+        }
+
+        function updateBook(id, data){
+            const idx = books.findIndex(b=>b.id===id);
+            if(idx===-1) return;
+            books[idx] = Object.assign({id}, data);
+            saveBooks();
+            renderBooks();
+        }
+
+        window.deleteBook = function(id){
+            if(!confirm('Excluir este livro?')) return;
+            books = books.filter(b=>b.id!==id);
+            saveBooks();
+            renderBooks();
+        }
+
+        window.editBook = function(id){
+            const b = books.find(x=>x.id===id);
+            if(!b) return alert('Livro não encontrado');
+            editingId = id;
+            // Preserve existing cover (pode ser uma URL externa ou um dataURL em base64)
+            existingCover = b.cover || null;
+            // Show preview of existing cover if present
+            if(existingCover && coverPreview){ coverPreview.style.display='block'; coverPreview.style.backgroundImage = `url(${existingCover})`; }
+            document.getElementById('cover').value = b.cover && !b.cover.startsWith('data:') ? b.cover : '';
+            document.getElementById('title').value = b.title||'';
+            document.getElementById('genre').value = b.genre||'';
+            // Converter datas de YYYY-MM-DD (armazenado) para DD/MM/YYYY (exibição)
+            function convertToDisplay(dateStr) {
+                if(!dateStr || !dateStr.match(/^\d{4}-\d{2}-\d{2}$/)) return '';
+                const [y, m, d] = dateStr.split('-');
+                return `${d}/${m}/${y}`;
+            }
+            document.getElementById('released').value = convertToDisplay(b.released) || '';
+            document.getElementById('started').value = convertToDisplay(b.started) || '';
+            document.getElementById('finished').value = convertToDisplay(b.finished) || '';
+            document.getElementById('review').value = b.review||'';
+            document.getElementById('rating').value = b.rating||0;
+            saveBtn.textContent = 'Salvar alterações';
+            cancelEdit.style.display = 'inline-block';
+            window.scrollTo({top:0,behavior:'smooth'});
+        }
+
+        cancelEdit.addEventListener('click', ()=>{
+            editingId = null; form.reset(); saveBtn.textContent='Adicionar'; cancelEdit.style.display='none';
+            resetCoverPreview();
+        });
+
+        form.addEventListener('submit', async e=>{
+            e.preventDefault();
+            // Função auxiliar para validar e limpar datas
+            function cleanDateValue(val) {
+                if(!val) return '';
+                const valStr = String(val).trim();
+                // Se for YYYY-MM-DD, manter como está
+                if(valStr.match(/^\d{4}-\d{2}-\d{2}$/)) return valStr;
+                // Se for DD/MM/YYYY, converter
+                if(valStr.match(/^\d{2}\/\d{2}\/\d{4}$/)) {
+                    const [d, m, y] = valStr.split('/');
+                    
+                    return `${y}-${m}-${d}`;
+                }
+                return '';
+            }
+            // Coleta os dados do formulário
+            const data = {
+                // Prioridade: imagem upload (base64) -> URL da capa -> capa existente (ao editar)
+                cover: coverData || document.getElementById('cover').value.trim() || existingCover || '',
+                title: document.getElementById('title').value.trim(),
+                genre: document.getElementById('genre').value.trim(),
+                released: cleanDateValue(document.getElementById('released').value),
+                started: cleanDateValue(document.getElementById('started').value),
+                finished: cleanDateValue(document.getElementById('finished').value),
+                review: document.getElementById('review').value.trim(),
+                rating: Number(document.getElementById('rating').value) || 0
+            };
+
+            if(!data.title){alert('Preencha o título');return}
+            
+            // Validar se terminei em é menor que comecei em
+            if(data.started && data.finished) {
+                const startedStr = convertYYYYtoDD(data.started);
+                const finishedStr = convertYYYYtoDD(data.finished);
+                if(finishedStr && startedStr) {
+                    const started = convertDateToTimestamp(startedStr);
+                    const finished = convertDateToTimestamp(finishedStr);
+                    if(finished < started) {
+                        alert('A data de "Terminei em" não pode ser menor que "Comecei em"');
+                        return;
+                    }
+                }
+            }
+
+            // Envio automático está habilitado por padrão no código (opção de UI removida)
+            const autoPushChecked = true;
+            const serverUrlVal = document.getElementById('serverUrl') ? document.getElementById('serverUrl').value.trim() : '';
+
+            if(editingId){
+                // Modo edição: atualiza o livro existente
+                updateBook(editingId,data);
+                const saved = books.find(b=>b.id===editingId);
+                editingId = null;
+                saveBtn.textContent = 'Adicionar';
+                cancelEdit.style.display = 'none';
+                // Se autoPush ativo, envia a versão atualizada ao servidor
+                if(autoPushChecked && serverUrlVal){
+                    try{ await pushBookToServer(saved, serverUrlVal); alert('Registro atualizado no servidor'); }catch(err){ alert('Falha ao enviar: '+(err.message||err)); }
+                }
+            } else {
+                // Modo adição: cria um novo livro
+                const added = addBook(data);
+                // Se autoPush ativo, envia o novo livro ao servidor
+                if(autoPushChecked && serverUrlVal){
+                    try{ await pushBookToServer(added, serverUrlVal); alert('Registro enviado ao servidor'); }catch(err){ alert('Falha ao enviar: '+(err.message||err)); }
+                }
+            }
+
+            form.reset();
+            resetCoverPreview();
+        });
+
+        // Inicializa
+        loadUser();
+        loadBooks();
+    </script>
+</body>
+</html>

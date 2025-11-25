@@ -1,0 +1,134 @@
+:root{--bg:#0f1724;--card:#0b1220;--muted:#9aa4b2;--accent:#7c3aed;--glass:rgba(255,255,255,0.03)}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,Segoe UI,Roboto,Arial;background:linear-gradient(180deg,#071023 0%,#071428 60%);color:#e6eef6;padding:28px}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:18px}
+h1{font-size:20px;margin:0}
+.container{max-width:1100px;margin:0 auto}
+
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.card{background:var(--card);padding:12px;border-radius:10px;box-shadow:0 6px 18px rgba(2,6,23,0.6)}
+#bookForm > div{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:12px;
+    max-width:700px;
+    margin:0 auto;
+}
+#bookForm > div > div:last-child{
+    width:100%;
+}
+label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+input[type=text], input[type=url], input[type=date], select, textarea{width:100%;padding:8px;border-radius:8px;border:0.5px solid rgba(255,255,255,0.12);background:var(--glass);color:inherit}
+select{border:0.5px solid var(--accent);background:linear-gradient(135deg, #1a2840 0%, #0f1a2a 100%);color:#fff;font-weight:500}
+select option{background:#0f1724;color:#e6eef6}
+select option:checked{background:var(--accent);color:#fff}
+input[type=file]{
+    padding:6px;
+    border-radius:8px;
+    background:transparent;
+    color:inherit;
+    cursor:pointer;
+    border:0.5px solid var(--accent);
+    accent-color:var(--accent);
+}
+input[type=file]::file-selector-button{
+    background:var(--accent);
+    color:white;
+    border:0;
+    padding:6px 12px;
+    border-radius:6px;
+    cursor:pointer;
+    margin-right:8px;
+    font-weight:500;
+    transition:all 0.2s;
+}
+input[type=file]::file-selector-button:hover{
+    background:linear-gradient(135deg, #8b4cdf 0%, #6b2fb0 100%);
+}
+.img-preview{height:120px;border-radius:8px;background:#0b1220;background-size:cover;background-position:center;border:0.5px dashed rgba(255,255,255,0.04);margin-bottom:8px}
+textarea{min-height:84px;resize:vertical}
+.actions{display:flex;gap:8px;align-items:center}
+button{background:var(--accent);color:white;padding:8px 12px;border-radius:8px;border:0;cursor:pointer}
+button.ghost{background:transparent;border:0.5px solid rgba(255,255,255,0.04)}
+
+/* Grid de cards - responsivo com colunas e altura limitada */
+#booksGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;margin-top:18px}
+#myBooksGrid, #authorReviewsGrid, #publicFeedGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+.book-card{display:flex;flex-direction:column;height:100%;max-height:650px;overflow:hidden}
+.feed-card{display:flex;flex-direction:column;height:100%;max-height:650px;overflow:hidden}
+.cover{height:280px;border-radius:8px;background:#111;background-size:cover;background-position:center;margin-bottom:10px;flex-shrink:0}
+.meta{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.title{font-weight:600}
+.muted{color:var(--muted);font-size:13px}
+.stars{color:#ffd166;font-size:16px}
+.card-footer{margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:8px}
+/* Scroll interno para o texto longo da review */
+.review-text{overflow-y:auto;max-height:120px;font-size:13px;line-height:1.4;padding-right:6px}
+.review-text::-webkit-scrollbar{width:4px}
+.review-text::-webkit-scrollbar-track{background:transparent}
+.review-text::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.1);border-radius:2px}
+.review-text::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,0.2)}
+
+.small{font-size:13px;color:var(--muted)}
+.btn-icon{background:transparent;border:0;color:var(--muted);cursor:pointer}
+
+/* Modal de cadastro */
+.modal-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.7);display:flex;align-items:center;justify-content:center;z-index:9999}
+.modal-content{background:var(--card);padding:24px;border-radius:12px;box-shadow:0 12px 40px rgba(2,6,23,0.8);max-width:400px;width:90%}
+.modal-content h2{margin:0 0 14px 0;font-size:18px}
+.modal-content label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px;margin-top:12px}
+.modal-content input{width:100%;Padding:10px;border-radius:8px;border:0.5px solid rgba(255,255,255,0.04);background:var(--glass);color:inherit;margin-bottom:12px}
+.modal-content button{background:var(--accent);color:white;padding:10px 16px;border-radius:8px;border:0;cursor:pointer;width:100%;margin-top:8px}
+.user-badge{display:flex;align-items:center;gap:8px;background:rgba(124,58,237,0.1);padding:6px 12px;border-radius:8px;font-size:13px;border:0.5px solid rgba(124,58,237,0.2)}
+.user-badge button{background:transparent;border:0;color:var(--accent);cursor:pointer;padding:0;width:auto;margin:0}
+
+/* Abas de navegação */
+.tabs{display:flex;gap:8px;margin-bottom:12px;border-bottom:0.5px solid rgba(255,255,255,0.04);overflow-x:auto}
+.tab{padding:10px 14px;border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:13px;border-bottom:2px solid transparent;transition:all 0.2s}
+.tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+.tab:hover{color:#e6eef6}
+
+/* Feed de reviews públicas */
+#publicFeedGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+.feed-card{display:flex;flex-direction:column;height:100%;max-height:650px;overflow:hidden}
+
+/* Painel de busca por autor */
+.author-search{display:flex;gap:8px;margin-bottom:12px}
+.author-search input{flex:1;padding:8px;border-radius:8px;border:0.5px solid rgba(255,255,255,0.04);background:var(--glass);color:inherit}
+.author-search button{padding:8px 12px;background:var(--accent);color:white;border:0;border-radius:8px;cursor:pointer}
+
+/* Media queries para responsividade */
+@media (max-width:1024px){
+    #booksGrid, #publicFeedGrid, #myBooksGrid, #authorReviewsGrid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+    .book-card, .feed-card{max-height:600px}
+}
+@media (max-width:720px){
+    .form-row{grid-template-columns:1fr}
+    #booksGrid, #publicFeedGrid, #myBooksGrid, #authorReviewsGrid{grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+    .book-card, .feed-card{max-height:550px}
+    .cover{height:220px}
+    .review-text{max-height:100px;font-size:12px}
+}
+@media (max-width:480px){
+    #booksGrid, #publicFeedGrid, #myBooksGrid, #authorReviewsGrid{grid-template-columns:1fr}
+    .book-card, .feed-card{max-height:none}
+    .review-text{max-height:150px}
+}
+
+/* Logo + subtitle styling */
+.site-left-adjust { position: static; }
+#siteLogo{
+    height:186px;
+    width:186px;
+    object-fit:contain;
+    margin:0 16px 0 0;
+    vertical-align:middle;
+    display:inline-block;
+    border-radius:16px;
+    background:black;
+    padding:5px;
+    box-sizing:border-box;
+}
+.subtitle{color:var(--muted);font-size:13px;margin-top:6px}
+
